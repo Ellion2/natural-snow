@@ -10,7 +10,7 @@ I made it for a shot of a drowned man's boots in my film *Shelosh*. Halfway thro
 
 ## What it does
 
-- **Depth:** every flake has a distance. Far ones pass behind your subject, near ones in front.
+- **Depth:** every flake has a distance. Far ones pass behind your subject, near ones in front. The subject can be anything, still or moving.
 - **Wind:** gusts, stalls and spirals, so nothing falls in one straight line.
 - **Focus:** near your subject flakes are sharper, far away they blur.
 - **Camera:** the snow follows handheld sway and gentle pans.
@@ -41,18 +41,20 @@ Ask Claude something like:
 
 > This clip and its extension don't match at the cut. Hide the join, then carry the snow across it.
 
-You can also run the scripts without Claude. The settings are explained at the top of [snow.py](natural-snow/scripts/snow.py) and [join.py](natural-snow/scripts/join.py).
+You can also run the scripts without Claude. The settings are explained at the top of [snow.py](natural-snow/scripts/snow.py), [mask.py](natural-snow/scripts/mask.py) and [join.py](natural-snow/scripts/join.py).
 
 ```
 python natural-snow/scripts/join.py A.mp4 B.mp4 joined.mp4
+python natural-snow/scripts/mask.py clip.mp4 outlines.json clip_mask.mp4
 python natural-snow/scripts/snow.py spec.json --preview 3.0
 python natural-snow/scripts/snow.py spec.json
 ```
 
 ## Limits
 
-- This is a first version, tested on one film shot on one Windows laptop.
-- A subject that moves needs a black and white mask video from a cut-out tool.
+- It's an early version. So far it has been tested on four shots, all from the same film and on one Windows laptop: a pair of boots, a man poling a raft, a man walking through a village, and a wide view of the village.
+- Someone who moves has to be cut out first. `mask.py` does that from a few rough outlines, which Claude can draw. Busy, dark backgrounds need more outlines than plain ones, and thin things like ropes and poles get missed.
+- Snow barely shows against a pale sky. Wide views need more of it than close ones.
 - It handles gentle camera movement, not fast zooms, orbits or clips with cuts in them.
 - Light snow only. It doesn't settle on the ground or on people.
 

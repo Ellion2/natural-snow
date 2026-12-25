@@ -17,7 +17,8 @@ SPEC (only "input" and "output" are required):
   "subject": {"depth": 1.2, "frame": 3.0,               the thing snow must pass behind AND in front of
               "likely": [[[x,y],...]], "sure": [[[x,y],...]]},      cut out with grabCut at that second
               or {"depth": 1.2, "mask": "mask.png"}      white = subject. A video mask is used frame by frame
-  "density": 2.2,            flakes per cubic metre
+  "frame": 0,                the second your regions were read from, if there is no subject
+  "density": 2.2,            flakes per cubic metre. 2.2 suits a close or medium view, 5-7 a wide landscape
   "close": 6,                how many big near flakes exist at once
   "strength": 0.72,          overall opacity
   "wind": 1.0, "drift": 0.28,          gust size; steady sideways push (minus = left)
@@ -32,7 +33,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('spec'); ap.add_argument('--prev
 ap.add_argument('--range', nargs=2, type=float); ap.add_argument('--force', action='store_true')
 args = ap.parse_args()
 S = dict(horizon=None, camera_height=1.0, fov=65, regions=[], subject=None, density=2.2, close=6, strength=.72, wind=1.,
-         drift=.28, start=0, fade_in=0, end=None, fade_out=0, track=True, snow_color=None, seed=23)
+         drift=.28, start=0, fade_in=0, end=None, fade_out=0, track=True, snow_color=None, seed=23, frame=0)
 user = json.load(open(args.spec, encoding='utf8')); bad = set(user) - set(S) - {'input', 'output'}
 if bad: sys.exit(f'unknown settings: {sorted(bad)}')
 S.update(user); os.chdir(os.path.dirname(os.path.abspath(args.spec)))
@@ -67,10 +68,10 @@ yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); Z = np.full((H, W), 60., np.floa
 if S['horizon'] is not None: Z = np.where(yy > S['horizon'] + 2, FP * S['camera_height'] / np.maximum(yy - S['horizon'], 1), 60.).astype(np.float32)
 for r in S['regions']:
     m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [np.int32(r['poly'])], 1); Z[m > 0] = r['depth']
-sub = S['subject']; ZS = float(sub['depth']) if sub else None; MASK = None; MASKV = None; T0 = 0.
+sub = S['subject']; ZS = float(sub['depth']) if sub else None; MASK = None; MASKV = None; T0 = float(S['frame'])
 soft = lambda m: cv2.GaussianBlur(m.astype(np.float32), (0, 0), .8 * max(PX, .6))
 if sub:
-    T0 = float(sub.get('frame', 0))
+    T0 = float(sub.get('frame', T0))
     if 'mask' in sub:
         if sub['mask'].lower().endswith(('.png', '.jpg', '.webp')):
             MASK = soft(cv2.resize(cv2.imread(sub['mask'], 0), (W, H)) > 127)

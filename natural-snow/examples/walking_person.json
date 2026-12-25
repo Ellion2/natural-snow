@@ -1,0 +1,1 @@
+{"input": "walk.mp4", "output": "walk_snow.mp4", "horizon": 150, "camera_height": 1.4, "fov": 55, "regions": [{"depth": 3, "poly": [[0, 0], [600, 0], [530, 90], [530, 629], [0, 629]]}], "subject": {"depth": 4, "frame": 1.25, "mask": "walk_mask.mp4"}, "density": 4}
